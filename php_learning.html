@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHP特訓道場 100問：初級60・中級30・上級10完全制覇</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel-bg: #1e293b;
+      --card-bg: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #a855f7;
+      --primary-hover: #9333ea;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #475569;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .badge-php {
+      background: #7c3aed;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 400px;
+    }
+    .progress-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--card-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a855f7, #10b981);
+      transition: width 0.3s;
+    }
+    .progress-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-width: 80px;
+    }
+
+    .lesson-selector { display: flex; align-items: center; gap: 8px; }
+    select {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+      max-width: 320px;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      overflow: hidden;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; overflow-y: auto; }
+      body { height: auto; overflow: auto; }
+    }
+
+    /* Left Panel */
+    .left-panel {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .category-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .cat-初級 { background: #581c87; color: #f3e8ff; }
+    .cat-中級 { background: #0369a1; color: #e0f2fe; }
+    .cat-上級 { background: #b45309; color: #fef3c7; }
+
+    .lesson-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 12px; color: #fff; }
+    .desc-box {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      color: #cbd5e1;
+    }
+    .mission-box {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .mission-title {
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .tag-chip {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: #c084fc;
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 15px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: #475569; }
+    .btn-primary { background: var(--primary-hover); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-run { background: #10b981; border-color: #059669; color: #fff; font-weight: bold; }
+    .btn-run:hover { background: #059669; }
+
+    /* Right Container */
+    .right-container {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0b1120;
+    }
+    .editor-section {
+      height: 240px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      background: var(--code-bg);
+      flex-shrink: 0;
+    }
+    .editor-header {
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .editor-title { font-size: 0.8rem; font-weight: 600; color: #9ca3af; }
+    .editor-actions { display: flex; gap: 8px; }
+    .editor-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .editor-btn:hover { background: #475569; }
+    .editor-btn-accent { background: #581c87; border-color: #a855f7; color: #fff; }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background: var(--code-bg);
+      color: #e9d5ff;
+      border: none;
+      padding: 12px;
+      font-family: Consolas, "Fira Code", monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    /* Preview Section */
+    .preview-section {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    @media (max-width: 768px) {
+      .preview-section { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: #ffffff;
+      color: #1e293b;
+      overflow: hidden;
+    }
+    .preview-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .match-indicator {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    
+    .match-error { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
+    .match-pass { background: #dcfce7; color: #15803d; }
+    .match-wait { background: #fef3c7; color: #b45309; }
+
+    .sim-container {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 14px;
+      background: #fafafa;
+    }
+    .sim-stdout {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      margin-bottom: 12px;
+      min-height: 60px;
+      white-space: pre-wrap;
+      color: #0f172a;
+    }
+    .server-log-area {
+      background: #0f172a;
+      color: #10b981;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      min-height: 70px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+    pre.code-block {
+      background: var(--code-bg);
+      color: #e9d5ff;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="badge-php">PHP</span>
+      <h1>PHP特訓道場 100問</h1>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div id="progress-bar" class="progress-bar-fill"></div>
+      </div>
+      <div id="progress-text" class="progress-text">0/100 (0%)</div>
+    </div>
+
+    <div class="lesson-selector">
+      <select id="lesson-select" onchange="onSelectLesson(this.value)">
+        <!-- Options injected by JS -->
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Info & Mission -->
+    <div class="left-panel">
+      <span id="cat-badge" class="category-badge cat-初級">初級編</span>
+      <h2 id="lesson-title" class="lesson-title">1. タイトル</h2>
+      
+      <div class="desc-box" id="lesson-desc">
+        ここに解説が表示されます。
+      </div>
+
+      <div class="mission-box">
+        <div class="mission-title">🎯 今回のミッション</div>
+        <div id="lesson-mission">ここに課題指示が表示されます。</div>
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">ターゲット構文</div>
+      <div class="tags-container" id="lesson-tags">
+        <!-- Tags injected -->
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn" onclick="prevLesson()">◀ 前のレッスン</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextLesson()">次のレッスン ▶</button>
+      </div>
+    </div>
+
+    <!-- Right: Editor & 2-Pane Preview -->
+    <div class="right-container">
+      <div class="editor-section">
+        <div class="editor-header">
+          <span class="editor-title">✏️ PHPコードエディタ（直接打ち込んでください）</span>
+          <div class="editor-actions">
+            <button class="editor-btn btn-run" onclick="runCode()">▶ サーバー実行</button>
+            <button class="editor-btn" onclick="resetCode()">🔄 リセット</button>
+            <button class="editor-btn editor-btn-accent" onclick="showAnswerModal()">💡 正解コード</button>
+            <button class="editor-btn btn-primary" onclick="copyAnswerToEditor()">📋 正解を反映</button>
+          </div>
+        </div>
+        <textarea id="php-editor" spellcheck="false" oninput="onCodeChange()"></textarea>
+      </div>
+
+      <div class="preview-section">
+        <!-- User Preview -->
+        <div class="preview-box">
+          <div class="preview-header">
+            <span>サーバー実行結果 & 疑似ログ</span>
+            <span id="match-score" class="match-indicator match-wait">一致度: 0%</span>
+          </div>
+          <div class="sim-container">
+            <div style="font-size:11px; font-weight:bold; color:#64748b; margin-bottom:4px;">HTTP レスポンス出力 (STDOUT):</div>
+            <div class="sim-stdout" id="user-stdout">（コードを実行してください）</div>
+
+            <div style="font-size:11px; font-weight:bold; color:#64748b; margin-bottom:4px;">PHP / PDO サーバーログ:</div>
+            <div class="server-log-area" id="user-log">[SERVER READY] PHP 8.2 Engine Initialized.</div>
+          </div>
+        </div>
+
+        <!-- Goal Preview -->
+        <div class="preview-box">
+          <div class="preview-header">
+            <span>目指すべきお手本出力 (GOAL)</span>
+            <span style="color:#7c3aed; font-weight:bold;">[見本]</span>
+          </div>
+          <div class="sim-container">
+            <div style="font-size:11px; font-weight:bold; color:#64748b; margin-bottom:4px;">期待される標準出力:</div>
+            <div class="sim-stdout" id="goal-stdout" style="background:#f5f3ff; border-color:#ddd6fe;"></div>
+
+            <div style="font-size:11px; font-weight:bold; color:#64748b; margin-bottom:4px;">正常終了ログ:</div>
+            <div class="server-log-area" id="goal-log">[PHP OK] Script executed successfully with 0 errors.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div id="answer-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 style="font-size:1rem; color:#fff;">💡 正解コード（模範解答）</h3>
+        <button class="editor-btn" onclick="closeAnswerModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:10px;">以下のPHPコードを参考にしてエディタに記述してみましょう。</p>
+        <pre class="code-block" id="modal-code-area"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeAnswerModal()">閉じる</button>
+        <button class="btn btn-primary" onclick="copyAnswerToEditor(); closeAnswerModal();">このコードを反映</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LESSONS = [{"id": 1, "title": "PHP開始タグとecho出力", "category": "初級", "tags": ["echo"], "desc": "【初級 1/60】PHP開始タグとecho出力です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "echoで「Hello PHP」を出力してください。", "html": "Hello PHP", "init": "<?php\n// レッスン 1: PHP開始タグとecho出力\n\n?>\n", "goal": "<?php\necho 'Hello PHP';\n?>"}, {"id": 2, "title": "変数宣言と出力 ($var)", "category": "初級", "tags": ["$var"], "desc": "【初級 2/60】変数宣言と出力 ($var)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "変数$nameに'山田'を代入してechoしてください。", "html": "山田", "init": "<?php\n// レッスン 2: 変数宣言と出力 ($var)\n\n?>\n", "goal": "<?php\n$name = '山田';\necho $name;\n?>"}, {"id": 3, "title": "文字列結合演算子 (.)", "category": "初級", "tags": ["."], "desc": "【初級 3/60】文字列結合演算子 (.)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "ドット(.)を使って「こんにちは、世界！」と結合出力してください。", "html": "こんにちは、世界！", "init": "<?php\n// レッスン 3: 文字列結合演算子 (.)\n\n?>\n", "goal": "<?php\n$greeting = 'こんにちは';\n$target = '世界';\necho $greeting . '、' . $target . '！';\n?>"}, {"id": 4, "title": "ダブルクォート内の変数展開", "category": "初級", "tags": ["\"$var\""], "desc": "【初級 4/60】ダブルクォート内の変数展開です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "ダブルクォートの中で変数$deptを展開して出力してください。", "html": "受診科目: 内科", "init": "<?php\n// レッスン 4: ダブルクォート内の変数展開\n\n?>\n", "goal": "<?php\n$dept = '内科';\necho \"受診科目: {$dept}\";\n?>"}, {"id": 5, "title": "数値演算 (四則演算)", "category": "初級", "tags": ["+, -, *, /"], "desc": "【初級 5/60】数値演算 (四則演算)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "本体価格に消費税10%を加算した合計を出力してください。", "html": "1100", "init": "<?php\n// レッスン 5: 数値演算 (四則演算)\n\n?>\n", "goal": "<?php\n$price = 1000;\n$tax = $price * 0.1;\necho $price + $tax;\n?>"}, {"id": 6, "title": "変数の型とvar_dump", "category": "初級", "tags": ["var_dump()"], "desc": "【初級 6/60】変数の型とvar_dumpです。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "var_dump($count)で変数の型と値を出力してください。", "html": "int(42)", "init": "<?php\n// レッスン 6: 変数の型とvar_dump\n\n?>\n", "goal": "<?php\n$count = 42;\nvar_dump($count);\n?>"}, {"id": 7, "title": "真偽値型 (boolean)", "category": "初級", "tags": ["true, false"], "desc": "【初級 7/60】真偽値型 (boolean)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "真偽値$isOpenを定義して三項演算子で出力してください。", "html": "診療中", "init": "<?php\n// レッスン 7: 真偽値型 (boolean)\n\n?>\n", "goal": "<?php\n$isOpen = true;\necho $isOpen ? '診療中' : '休診';\n?>"}, {"id": 8, "title": "定数定義 (define)", "category": "初級", "tags": ["define()"], "desc": "【初級 8/60】定数定義 (define)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "defineで定数HOSPITAL_NAMEを定義してechoしてください。", "html": "中央総合病院", "init": "<?php\n// レッスン 8: 定数定義 (define)\n\n?>\n", "goal": "<?php\ndefine('HOSPITAL_NAME', '中央総合病院');\necho HOSPITAL_NAME;\n?>"}, {"id": 9, "title": "定数構文 (const)", "category": "初級", "tags": ["const"], "desc": "【初級 9/60】定数構文 (const)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "const構文でTAX_RATEを0.1と定義して出力してください。", "html": "0.1", "init": "<?php\n// レッスン 9: 定数構文 (const)\n\n?>\n", "goal": "<?php\nconst TAX_RATE = 0.1;\necho TAX_RATE;\n?>"}, {"id": 10, "title": "変数が空か調べる (empty)", "category": "初級", "tags": ["empty()"], "desc": "【初級 10/60】変数が空か調べる (empty)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "empty()関数を使って未入力判定を行ってください。", "html": "未入力", "init": "<?php\n// レッスン 10: 変数が空か調べる (empty)\n\n?>\n", "goal": "<?php\n$input = '';\necho empty($input) ? '未入力' : '入力あり';\n?>"}, {"id": 11, "title": "基本のif文", "category": "初級", "tags": ["if"], "desc": "【初級 11/60】基本のif文です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "scoreが80以上なら'優秀'と出力してください。", "html": "優秀", "init": "<?php\n// レッスン 11: 基本のif文\n\n?>\n", "goal": "<?php\n$score = 85;\nif ($score >= 80) {\n  echo '優秀';\n}\n?>"}, {"id": 12, "title": "if / else 文", "category": "初級", "tags": ["if, else"], "desc": "【初級 12/60】if / else 文です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "ageが18未満なら'未成年'を出力してください。", "html": "未成年", "init": "<?php\n// レッスン 12: if / else 文\n\n?>\n", "goal": "<?php\n$age = 15;\nif ($age >= 18) {\n  echo '成人';\n} else {\n  echo '未成年';\n}\n?>"}, {"id": 13, "title": "elseif による複数分岐", "category": "初級", "tags": ["elseif"], "desc": "【初級 13/60】elseif による複数分岐です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "elseifを使って体温の段階分岐を出力してください。", "html": "高熱", "init": "<?php\n// レッスン 13: elseif による複数分岐\n\n?>\n", "goal": "<?php\n$temp = 38.2;\nif ($temp >= 38.0) {\n  echo '高熱';\n} elseif ($temp >= 37.0) {\n  echo '微熱';\n} else {\n  echo '平熱';\n}\n?>"}, {"id": 14, "title": "厳密な等価比較 (===)", "category": "初級", "tags": ["==="], "desc": "【初級 14/60】厳密な等価比較 (===)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "厳密等価比較(===)で型まで判定してください。", "html": "型が異なる", "init": "<?php\n// レッスン 14: 厳密な等価比較 (===)\n\n?>\n", "goal": "<?php\n$val = '100';\nif ($val === 100) {\n  echo '完全一致';\n} else {\n  echo '型が異なる';\n}\n?>"}, {"id": 15, "title": "論理積かつ (&&)", "category": "初級", "tags": ["&&"], "desc": "【初級 15/60】論理積かつ (&&)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "両方の条件を満たす時に'割引適用'を出力してください。", "html": "割引適用", "init": "<?php\n// レッスン 15: 論理積かつ (&&)\n\n?>\n", "goal": "<?php\n$isMember = true;\n$hasCoupon = true;\nif ($isMember && $hasCoupon) {\n  echo '割引適用';\n}\n?>"}, {"id": 16, "title": "論理和または (||)", "category": "初級", "tags": ["||"], "desc": "【初級 16/60】論理和または (||)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "いずれかを満たす時に'週末'を出力してください。", "html": "週末", "init": "<?php\n// レッスン 16: 論理和または (||)\n\n?>\n", "goal": "<?php\n$isSat = true;\n$isSun = false;\nif ($isSat || $isSun) {\n  echo '週末';\n}\n?>"}, {"id": 17, "title": "三項演算子 (条件 ? A : B)", "category": "初級", "tags": ["? :"], "desc": "【初級 17/60】三項演算子 (条件 ? A : B)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "三項演算子でステータス名を出力してください。", "html": "有効", "init": "<?php\n// レッスン 17: 三項演算子 (条件 ? A : B)\n\n?>\n", "goal": "<?php\n$status = 1;\necho $status === 1 ? '有効' : '停止';\n?>"}, {"id": 18, "title": "Null合体演算子 (??)", "category": "初級", "tags": ["??"], "desc": "【初級 18/60】Null合体演算子 (??)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "Null合体演算子(??)でnull時の初期値'ゲスト'を出力してください。", "html": "ゲスト", "init": "<?php\n// レッスン 18: Null合体演算子 (??)\n\n?>\n", "goal": "<?php\n$username = null;\necho $username ?? 'ゲスト';\n?>"}, {"id": 19, "title": "switch文による多分岐", "category": "初級", "tags": ["switch, case"], "desc": "【初級 19/60】switch文による多分岐です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "switch文で'admin'の時に'管理者画面'を出力してください。", "html": "管理者画面", "init": "<?php\n// レッスン 19: switch文による多分岐\n\n?>\n", "goal": "<?php\n$role = 'admin';\nswitch ($role) {\n  case 'admin':\n    echo '管理者画面';\n    break;\n  default:\n    echo '一般画面';\n}\n?>"}, {"id": 20, "title": "match式 (PHP 8+)", "category": "初級", "tags": ["match"], "desc": "【初級 20/60】match式 (PHP 8+)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "match式を使ってステータスコードを判定してください。", "html": "OK", "init": "<?php\n// レッスン 20: match式 (PHP 8+)\n\n?>\n", "goal": "<?php\n$code = 200;\n$msg = match($code) {\n  200 => 'OK',\n  404 => 'Not Found',\n  default => 'Error'\n};\necho $msg;\n?>"}, {"id": 21, "title": "基本のインデックス配列", "category": "初級", "tags": ["[]"], "desc": "【初級 21/60】基本のインデックス配列です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "配列の先頭要素$fruits[0]を出力してください。", "html": "りんご", "init": "<?php\n// レッスン 21: 基本のインデックス配列\n\n?>\n", "goal": "<?php\n$fruits = ['りんご', 'みかん', 'ぶどう'];\necho $fruits[0];\n?>"}, {"id": 22, "title": "連想配列の作成", "category": "初級", "tags": ["['key' => 'val']"], "desc": "【初級 22/60】連想配列の作成です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "キー'name'を指定して値を出力してください。", "html": "佐藤", "init": "<?php\n// レッスン 22: 連想配列の作成\n\n?>\n", "goal": "<?php\n$user = ['id' => 101, 'name' => '佐藤'];\necho $user['name'];\n?>"}, {"id": 23, "title": "配列の要素数 (count)", "category": "初級", "tags": ["count()"], "desc": "【初級 23/60】配列の要素数 (count)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "count()で配列の要素数を出力してください。", "html": "4", "init": "<?php\n// レッスン 23: 配列の要素数 (count)\n\n?>\n", "goal": "<?php\n$list = [10, 20, 30, 40];\necho count($list);\n?>"}, {"id": 24, "title": "配列末尾への追加 ($arr[] =)", "category": "初級", "tags": ["$arr[]"], "desc": "【初級 24/60】配列末尾への追加 ($arr[] =)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "配列末尾に'C'を追加してカンマ結合出力してください。", "html": "A,B,C", "init": "<?php\n// レッスン 24: 配列末尾への追加 ($arr[] =)\n\n?>\n", "goal": "<?php\n$items = ['A', 'B'];\n$items[] = 'C';\necho implode(',', $items);\n?>"}, {"id": 25, "title": "forループによる配列走査", "category": "初級", "tags": ["for"], "desc": "【初級 25/60】forループによる配列走査です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "for文を使って配列要素を順番に出力してください。", "html": "123", "init": "<?php\n// レッスン 25: forループによる配列走査\n\n?>\n", "goal": "<?php\n$nums = [1, 2, 3];\nfor ($i = 0; $i < count($nums); $i++) {\n  echo $nums[$i];\n}\n?>"}, {"id": 26, "title": "foreach による値の取得", "category": "初級", "tags": ["foreach ($arr as $val)"], "desc": "【初級 26/60】foreach による値の取得です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "foreach文で各科名を括弧で囲んで出力してください。", "html": "[内科][外科]", "init": "<?php\n// レッスン 26: foreach による値の取得\n\n?>\n", "goal": "<?php\n$depts = ['内科', '外科'];\nforeach ($depts as $d) {\n  echo \"[{$d}]\";\n}\n?>"}, {"id": 27, "title": "foreach によるキーと値の取得", "category": "初級", "tags": ["foreach ($arr as $k => $v)"], "desc": "【初級 27/60】foreach によるキーと値の取得です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "連想配列のキーと値をペアで出力してください。", "html": "東京:100 大阪:80 ", "init": "<?php\n// レッスン 27: foreach によるキーと値の取得\n\n?>\n", "goal": "<?php\n$data = ['東京' => 100, '大阪' => 80];\nforeach ($data as $city => $cnt) {\n  echo \"{$city}:{$cnt} \";\n}\n?>"}, {"id": 28, "title": "whileループ", "category": "初級", "tags": ["while"], "desc": "【初級 28/60】whileループです。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "whileループで1から3まで連続出力してください。", "html": "123", "init": "<?php\n// レッスン 28: whileループ\n\n?>\n", "goal": "<?php\n$n = 1;\nwhile ($n <= 3) {\n  echo $n;\n  $n++;\n}\n?>"}, {"id": 29, "title": "ループの途中でスキップ (continue)", "category": "初級", "tags": ["continue"], "desc": "【初級 29/60】ループの途中でスキップ (continue)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "2の時だけcontinueでスキップするループを書いてください。", "html": "13", "init": "<?php\n// レッスン 29: ループの途中でスキップ (continue)\n\n?>\n", "goal": "<?php\nfor ($i = 1; $i <= 3; $i++) {\n  if ($i === 2) continue;\n  echo $i;\n}\n?>"}, {"id": 30, "title": "ループの即時中断 (break)", "category": "初級", "tags": ["break"], "desc": "【初級 30/60】ループの即時中断 (break)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "3に達したらbreakで終了するループを書いてください。", "html": "12", "init": "<?php\n// レッスン 30: ループの即時中断 (break)\n\n?>\n", "goal": "<?php\nfor ($i = 1; $i <= 5; $i++) {\n  if ($i === 3) break;\n  echo $i;\n}\n?>"}, {"id": 31, "title": "文字列の長さ (mb_strlen)", "category": "初級", "tags": ["mb_strlen()"], "desc": "【初級 31/60】文字列の長さ (mb_strlen)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "日本語対応のmb_strlen()で文字数を出力してください。", "html": "8", "init": "<?php\n// レッスン 31: 文字列の長さ (mb_strlen)\n\n?>\n", "goal": "<?php\n$str = '病院管理システム';\necho mb_strlen($str);\n?>"}, {"id": 32, "title": "文字列の置換 (str_replace)", "category": "初級", "tags": ["str_replace()"], "desc": "【初級 32/60】文字列の置換 (str_replace)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "スラッシュをハイフンに置換して出力してください。", "html": "2026-11-30", "init": "<?php\n// レッスン 32: 文字列の置換 (str_replace)\n\n?>\n", "goal": "<?php\n$text = '2026/11/30';\necho str_replace('/', '-', $text);\n?>"}, {"id": 33, "title": "文字列の分割 (explode)", "category": "初級", "tags": ["explode()"], "desc": "【初級 33/60】文字列の分割 (explode)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "explodeでカンマ分割し2番目の要素を出力してください。", "html": "外科", "init": "<?php\n// レッスン 33: 文字列の分割 (explode)\n\n?>\n", "goal": "<?php\n$csv = '内科,外科,小児科';\n$arr = explode(',', $csv);\necho $arr[1];\n?>"}, {"id": 34, "title": "配列の結合 (implode)", "category": "初級", "tags": ["implode()"], "desc": "【初級 34/60】配列の結合 (implode)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "implodeで' / '区切りに結合出力してください。", "html": "PHP / MySQL / Web", "init": "<?php\n// レッスン 34: 配列の結合 (implode)\n\n?>\n", "goal": "<?php\n$tags = ['PHP', 'MySQL', 'Web'];\necho implode(' / ', $tags);\n?>"}, {"id": 35, "title": "前後の空白除去 (trim)", "category": "初級", "tags": ["trim()"], "desc": "【初級 35/60】前後の空白除去 (trim)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "trim()で前後の余分なスペースを削除してください。", "html": "ユーザー名", "init": "<?php\n// レッスン 35: 前後の空白除去 (trim)\n\n?>\n", "goal": "<?php\n$raw = '  ユーザー名  ';\necho trim($raw);\n?>"}, {"id": 36, "title": "現在日付のフォーマット (date)", "category": "初級", "tags": ["date('Y-m-d')"], "desc": "【初級 36/60】現在日付のフォーマット (date)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "date('Y-m-d')で当日の年月日を出力してください。", "html": "日付文字列", "init": "<?php\n// レッスン 36: 現在日付のフォーマット (date)\n\n?>\n", "goal": "<?php\necho date('Y-m-d');\n?>"}, {"id": 37, "title": "日時文字列のタイムスタンプ変換", "category": "初級", "tags": ["strtotime()"], "desc": "【初級 37/60】日時文字列のタイムスタンプ変換です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "strtotime()で日時を変換してフォーマット出力してください。", "html": "2026年12月", "init": "<?php\n// レッスン 37: 日時文字列のタイムスタンプ変換\n\n?>\n", "goal": "<?php\n$ts = strtotime('2026-12-01');\necho date('Y年m月', $ts);\n?>"}, {"id": 38, "title": "値が配列に存在するか (in_array)", "category": "初級", "tags": ["in_array()"], "desc": "【初級 38/60】値が配列に存在するか (in_array)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "in_array()で'admin'の存在を確認してください。", "html": "権限あり", "init": "<?php\n// レッスン 38: 値が配列に存在するか (in_array)\n\n?>\n", "goal": "<?php\n$roles = ['admin', 'staff'];\necho in_array('admin', $roles) ? '権限あり' : 'なし';\n?>"}, {"id": 39, "title": "連想配列のキー一覧取得", "category": "初級", "tags": ["array_keys()"], "desc": "【初級 39/60】連想配列のキー一覧取得です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "array_keys()でキーの一覧を取得して出力してください。", "html": "id,name", "init": "<?php\n// レッスン 39: 連想配列のキー一覧取得\n\n?>\n", "goal": "<?php\n$patient = ['id' => 1, 'name' => '田中'];\necho implode(',', array_keys($patient));\n?>"}, {"id": 40, "title": "連想配列の値一覧取得", "category": "初級", "tags": ["array_values()"], "desc": "【初級 40/60】連想配列の値一覧取得です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "array_values()で値のみを取り出して出力してください。", "html": "10+20", "init": "<?php\n// レッスン 40: 連想配列の値一覧取得\n\n?>\n", "goal": "<?php\n$counts = ['A' => 10, 'B' => 20];\necho implode('+', array_values($counts));\n?>"}, {"id": 41, "title": "関数定義と呼び出し", "category": "初級", "tags": ["function"], "desc": "【初級 41/60】関数定義と呼び出しです。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "引数を受け取って挨拶文を返す関数を定義してください。", "html": "こんにちは、鈴木さん", "init": "<?php\n// レッスン 41: 関数定義と呼び出し\n\n?>\n", "goal": "<?php\nfunction sayHello($name) {\n  return \"こんにちは、{$name}さん\";\n}\necho sayHello('鈴木');\n?>"}, {"id": 42, "title": "関数のデフォルト引数", "category": "初級", "tags": ["arg = default"], "desc": "【初級 42/60】関数のデフォルト引数です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "デフォルト税率0.1を持つ関数を呼び出してください。", "html": "100", "init": "<?php\n// レッスン 42: 関数のデフォルト引数\n\n?>\n", "goal": "<?php\nfunction calcTax($price, $rate = 0.1) {\n  return $price * $rate;\n}\necho calcTax(1000);\n?>"}, {"id": 43, "title": "引数と戻り値の型宣言", "category": "初級", "tags": ["int, string: int"], "desc": "【初級 43/60】引数と戻り値の型宣言です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "引数intと戻り値intを明示した関数を作成してください。", "html": "40", "init": "<?php\n// レッスン 43: 引数と戻り値の型宣言\n\n?>\n", "goal": "<?php\nfunction addNumbers(int $a, int $b): int {\n  return $a + $b;\n}\necho addNumbers(15, 25);\n?>"}, {"id": 44, "title": "配列を引数に取る関数", "category": "初級", "tags": ["array"], "desc": "【初級 44/60】配列を引数に取る関数です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "array型ヒントを持ち合計を返す関数を作成してください。", "html": "60", "init": "<?php\n// レッスン 44: 配列を引数に取る関数\n\n?>\n", "goal": "<?php\nfunction sumAll(array $numbers): int {\n  return array_sum($numbers);\n}\necho sumAll([10, 20, 30]);\n?>"}, {"id": 45, "title": "無名関数 (クロージャ)", "category": "初級", "tags": ["$fn = function()"], "desc": "【初級 45/60】無名関数 (クロージャ)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "無名関数を変数に代入して実行してください。", "html": "14", "init": "<?php\n// レッスン 45: 無名関数 (クロージャ)\n\n?>\n", "goal": "<?php\n$double = function($n) {\n  return $n * 2;\n};\necho $double(7);\n?>"}, {"id": 46, "title": "アロー関数 (fn() =>)", "category": "初級", "tags": ["fn() =>"], "desc": "【初級 46/60】アロー関数 (fn() =>)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "PHP 7.4+のアロー関数fn() =>を使って定義してください。", "html": "15", "init": "<?php\n// レッスン 46: アロー関数 (fn() =>)\n\n?>\n", "goal": "<?php\n$triple = fn($n) => $n * 3;\necho $triple(5);\n?>"}, {"id": 47, "title": "配列の関数マッピング (array_map)", "category": "初級", "tags": ["array_map()"], "desc": "【初級 47/60】配列の関数マッピング (array_map)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "array_mapで各要素を2乗してカンマ出力してください。", "html": "1,4,9", "init": "<?php\n// レッスン 47: 配列の関数マッピング (array_map)\n\n?>\n", "goal": "<?php\n$nums = [1, 2, 3];\n$squared = array_map(fn($n) => $n ** 2, $nums);\necho implode(',', $squared);\n?>"}, {"id": 48, "title": "配列の絞り込み (array_filter)", "category": "初級", "tags": ["array_filter()"], "desc": "【初級 48/60】配列の絞り込み (array_filter)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "array_filterで10以上の数値を抽出してください。", "html": "12,20", "init": "<?php\n// レッスン 48: 配列の絞り込み (array_filter)\n\n?>\n", "goal": "<?php\n$nums = [5, 12, 8, 20];\n$over10 = array_filter($nums, fn($n) => $n >= 10);\necho implode(',', $over10);\n?>"}, {"id": 49, "title": "参照渡し引数 (&$arg)", "category": "初級", "tags": ["&$arg"], "desc": "【初級 49/60】参照渡し引数 (&$arg)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "参照渡し(&)で元の変数の値を1増やしてください。", "html": "6", "init": "<?php\n// レッスン 49: 参照渡し引数 (&$arg)\n\n?>\n", "goal": "<?php\nfunction increment(&$val) {\n  $val++;\n}\n$num = 5;\nincrement($num);\necho $num;\n?>"}, {"id": 50, "title": "可変長引数 (...$args)", "category": "初級", "tags": ["...$args"], "desc": "【初級 50/60】可変長引数 (...$args)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "可変長引数(...$nums)で受け取った合計を出力してください。", "html": "10", "init": "<?php\n// レッスン 50: 可変長引数 (...$args)\n\n?>\n", "goal": "<?php\nfunction sumMany(...$nums) {\n  return array_sum($nums);\n}\necho sumMany(1, 2, 3, 4);\n?>"}, {"id": 51, "title": "GETパラメータの受信 ($_GET)", "category": "初級", "tags": ["$_GET"], "desc": "【初級 51/60】GETパラメータの受信 ($_GET)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "$_GET['page']の値を取得して出力してください。", "html": "現在ページ: 2", "init": "<?php\n// レッスン 51: GETパラメータの受信 ($_GET)\n\n?>\n", "goal": "<?php\n$_GET['page'] = '2';\necho \"現在ページ: \" . $_GET['page'];\n?>"}, {"id": 52, "title": "POSTパラメータの受信 ($_POST)", "category": "初級", "tags": ["$_POST"], "desc": "【初級 52/60】POSTパラメータの受信 ($_POST)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "$_POST['dept']の値を取得して出力してください。", "html": "選択科: 小児科", "init": "<?php\n// レッスン 52: POSTパラメータの受信 ($_POST)\n\n?>\n", "goal": "<?php\n$_POST['dept'] = '小児科';\necho \"選択科: \" . $_POST['dept'];\n?>"}, {"id": 53, "title": "変数がセットされているか (isset)", "category": "初級", "tags": ["isset()"], "desc": "【初級 53/60】変数がセットされているか (isset)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "isset()でパラメータの存在を確認してください。", "html": "IDあり", "init": "<?php\n// レッスン 53: 変数がセットされているか (isset)\n\n?>\n", "goal": "<?php\n$_GET['id'] = '105';\necho isset($_GET['id']) ? 'IDあり' : 'IDなし';\n?>"}, {"id": 54, "title": "XSS対策 (htmlspecialchars)", "category": "初級", "tags": ["htmlspecialchars()"], "desc": "【初級 54/60】XSS対策 (htmlspecialchars)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "htmlspecialchars()でHTMLタグをエスケープしてください。", "html": "&lt;script&gt;alert(1)&lt;/script&gt;", "init": "<?php\n// レッスン 54: XSS対策 (htmlspecialchars)\n\n?>\n", "goal": "<?php\n$unsafe = '<script>alert(1)<\/script>';\necho htmlspecialchars($unsafe, ENT_QUOTES, 'UTF-8');\n?>"}, {"id": 55, "title": "エスケープ関数の共通化 (h関数)", "category": "初級", "tags": ["function h($s)"], "desc": "【初級 55/60】エスケープ関数の共通化 (h関数)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "実務で必須のh()エスケープ関数を作成してください。", "html": "&lt;b&gt;安全な文字&lt;/b&gt;", "init": "<?php\n// レッスン 55: エスケープ関数の共通化 (h関数)\n\n?>\n", "goal": "<?php\nfunction h($s) {\n  return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');\n}\necho h('<b>安全な文字</b>');\n?>"}, {"id": 56, "title": "HTML内でのPHP埋め込み (短縮タグ)", "category": "初級", "tags": ["<?= ... ?>"], "desc": "【初級 56/60】HTML内でのPHP埋め込み (短縮タグ)です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "<?= $title ?> 短縮タグで変数を埋め込んでください。", "html": "<h2>患者一覧</h2>", "init": "<?php\n// レッスン 56: HTML内でのPHP埋め込み (短縮タグ)\n\n?>\n", "goal": "<?php $title = '患者一覧'; ?>\n<h2><?= $title ?></h2>"}, {"id": 57, "title": "HTML内でのforeachループ表示", "category": "初級", "tags": ["foreach ... endforeach"], "desc": "【初級 57/60】HTML内でのforeachループ表示です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "コロン構文(foreach: endforeach;)でHTMLリストを生成してください。", "html": "<ul>\n  <li>A</li>\n  <li>B</li>\n</ul>", "init": "<?php\n// レッスン 57: HTML内でのforeachループ表示\n\n?>\n", "goal": "<?php $list = ['A', 'B']; ?>\n<ul>\n<?php foreach ($list as $item): ?>\n  <li><?= $item ?></li>\n<?php endforeach; ?>\n</ul>"}, {"id": 58, "title": "HTML内でのif文表示", "category": "初級", "tags": ["if ... endif"], "desc": "【初級 58/60】HTML内でのif文表示です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "コロン構文(if: endif;)で条件付きHTMLを表示してください。", "html": "<p>ログイン中</p>", "init": "<?php\n// レッスン 58: HTML内でのif文表示\n\n?>\n", "goal": "<?php $isAuth = true; ?>\n<?php if ($isAuth): ?>\n  <p>ログイン中</p>\n<?php endif; ?>"}, {"id": 59, "title": "リダイレクト用ヘッダー出力", "category": "初級", "tags": ["header()"], "desc": "【初級 59/60】リダイレクト用ヘッダー出力です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "header('Location: /login.php')とexitを実行してください。", "html": "HTTP/1.1 302 Found Location: /login.php", "init": "<?php\n// レッスン 59: リダイレクト用ヘッダー出力\n\n?>\n", "goal": "<?php\nheader('Location: /login.php');\nexit;\n?>"}, {"id": 60, "title": "初級総合: 安全な問い合わせ受信処理", "category": "初級", "tags": ["POST + htmlspecialchars"], "desc": "【初級 60/60】初級総合: 安全な問い合わせ受信処理です。PHPのサーバーサイド基礎構文をマスターしましょう。", "mission": "Null合体演算子とhtmlspecialcharsで安全に受付処理を行ってください。", "html": "受付完了: 未記入様", "init": "<?php\n// レッスン 60: 初級総合: 安全な問い合わせ受信処理\n\n?>\n", "goal": "<?php\n$name = htmlspecialchars($_POST['name'] ?? '未記入', ENT_QUOTES, 'UTF-8');\necho \"受付完了: {$name}様\";\n?>"}, {"id": 61, "title": "PDO接続設定 (db_config.phpの要)", "category": "中級", "tags": ["new PDO()"], "desc": "【中級 1/30】PDO接続設定 (db_config.phpの要)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "DSNを指定してnew PDO()接続を行うコードを書いてください。", "html": "DB接続成功", "init": "<?php\n// レッスン 61: PDO接続設定 (db_config.phpの要)\n\n?>\n", "goal": "<?php\n$dsn = 'mysql:host=localhost;dbname=hospital;charset=utf8mb4';\n$pdo = new PDO($dsn, 'user', 'pass');\necho 'DB接続成功';\n?>"}, {"id": 62, "title": "PDOエラーモード属性の設定", "category": "中級", "tags": ["ATTR_ERRMODE"], "desc": "【中級 2/30】PDOエラーモード属性の設定です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "PDO::ATTR_ERRMODEにERRMODE_EXCEPTIONを設定してください。", "html": "エラー例外設定完了", "init": "<?php\n// レッスン 62: PDOエラーモード属性の設定\n\n?>\n", "goal": "<?php\n$options = [\n  PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION\n];\necho 'エラー例外設定完了';\n?>"}, {"id": 63, "title": "デフォルトフェッチモード連想配列化", "category": "中級", "tags": ["ATTR_DEFAULT_FETCH_MODE"], "desc": "【中級 3/30】デフォルトフェッチモード連想配列化です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "FETCH_ASSOCをデフォルトフェッチモードに設定してください。", "html": "FETCH_ASSOC設定", "init": "<?php\n// レッスン 63: デフォルトフェッチモード連想配列化\n\n?>\n", "goal": "<?php\n$options = [\n  PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC\n];\necho 'FETCH_ASSOC設定';\n?>"}, {"id": 64, "title": "DB接続のエラーハンドリング (try-catch)", "category": "中級", "tags": ["PDOException"], "desc": "【中級 4/30】DB接続のエラーハンドリング (try-catch)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "try-catchでPDOExceptionを捕捉する接続処理を書いてください。", "html": "DBエラー捕捉", "init": "<?php\n// レッスン 64: DB接続のエラーハンドリング (try-catch)\n\n?>\n", "goal": "<?php\ntry {\n  $pdo = new PDO('mysql:host=localhost;dbname=test', 'root', '');\n} catch (PDOException $e) {\n  echo '接続失敗: ' . $e->getMessage();\n}\n?>"}, {"id": 65, "title": "単純なSQLクエリ実行 (query)", "category": "中級", "tags": ["pdo->query()"], "desc": "【中級 5/30】単純なSQLクエリ実行 (query)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "query()で件数を取得しfetch()で取り出してください。", "html": "件数取得", "init": "<?php\n// レッスン 65: 単純なSQLクエリ実行 (query)\n\n?>\n", "goal": "<?php\n$stmt = $pdo->query('SELECT COUNT(*) AS total FROM patients');\n$row = $stmt->fetch();\necho $row['total'];\n?>"}, {"id": 66, "title": "全件取得 (fetchAll)", "category": "中級", "tags": ["stmt->fetchAll()"], "desc": "【中級 6/30】全件取得 (fetchAll)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "fetchAll()で全部の行を配列として取得してください。", "html": "全件取得", "init": "<?php\n// レッスン 66: 全件取得 (fetchAll)\n\n?>\n", "goal": "<?php\n$stmt = $pdo->query('SELECT * FROM departments');\n$depts = $stmt->fetchAll();\necho count($depts) . '件';\n?>"}, {"id": 67, "title": "1行取得 (fetch)", "category": "中級", "tags": ["stmt->fetch()"], "desc": "【中級 7/30】1行取得 (fetch)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "fetch()で最初の1行だけを取得してください。", "html": "単一行取得", "init": "<?php\n// レッスン 67: 1行取得 (fetch)\n\n?>\n", "goal": "<?php\n$stmt = $pdo->query('SELECT * FROM users LIMIT 1');\n$user = $stmt->fetch();\necho $user['username'];\n?>"}, {"id": 68, "title": "取得件数の確認 (rowCount)", "category": "中級", "tags": ["stmt->rowCount()"], "desc": "【中級 8/30】取得件数の確認 (rowCount)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "rowCount()で行数を出力してください。", "html": "件数確認", "init": "<?php\n// レッスン 68: 取得件数の確認 (rowCount)\n\n?>\n", "goal": "<?php\n$stmt = $pdo->query('SELECT * FROM logs');\necho '件数: ' . $stmt->rowCount();\n?>"}, {"id": 69, "title": "カラム単一取得 (fetchColumn)", "category": "中級", "tags": ["stmt->fetchColumn()"], "desc": "【中級 9/30】カラム単一取得 (fetchColumn)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "fetchColumn()で集計値の単一値を取得してください。", "html": "単一カラム値", "init": "<?php\n// レッスン 69: カラム単一取得 (fetchColumn)\n\n?>\n", "goal": "<?php\n$stmt = $pdo->query('SELECT MAX(patient_count) FROM daily_records');\necho $stmt->fetchColumn();\n?>"}, {"id": 70, "title": "接続の切断", "category": "中級", "tags": ["$pdo = null"], "desc": "【中級 10/30】接続の切断です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "$pdo = null; で明示的にDB接続を切断してください。", "html": "接続終了", "init": "<?php\n// レッスン 70: 接続の切断\n\n?>\n", "goal": "<?php\n$pdo = null;\necho '接続終了';\n?>"}, {"id": 71, "title": "プリペアドステートメントの準備 (prepare)", "category": "中級", "tags": ["pdo->prepare()"], "desc": "【中級 11/30】プリペアドステートメントの準備 (prepare)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": ":idプレースホルダを含むSQLをprepare()してください。", "html": "プリペア完了", "init": "<?php\n// レッスン 71: プリペアドステートメントの準備 (prepare)\n\n?>\n", "goal": "<?php\n$sql = 'SELECT * FROM patients WHERE id = :id';\n$stmt = $pdo->prepare($sql);\necho 'プリペア完了';\n?>"}, {"id": 72, "title": "プレースホルダへのバインド (bindValue)", "category": "中級", "tags": ["bindValue()"], "desc": "【中級 12/30】プレースホルダへのバインド (bindValue)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "bindValueでPARAM_INTを指定してバインドしてください。", "html": "バインド完了", "init": "<?php\n// レッスン 72: プレースホルダへのバインド (bindValue)\n\n?>\n", "goal": "<?php\n$stmt = $pdo->prepare('SELECT * FROM records WHERE dept_id = :dept');\n$stmt->bindValue(':dept', 3, PDO::PARAM_INT);\necho 'バインド完了';\n?>"}, {"id": 73, "title": "SQLの実行 (execute)", "category": "中級", "tags": ["stmt->execute()"], "desc": "【中級 13/30】SQLの実行 (execute)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "execute()を実行してSQL結果を取り出してください。", "html": "実行完了", "init": "<?php\n// レッスン 73: SQLの実行 (execute)\n\n?>\n", "goal": "<?php\n$stmt->bindValue(':id', 101, PDO::PARAM_INT);\n$stmt->execute();\n$res = $stmt->fetch();\necho '実行完了';\n?>"}, {"id": 74, "title": "execute引数での配列バインド", "category": "中級", "tags": ["execute([':key' => $val])"], "desc": "【中級 14/30】execute引数での配列バインドです。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "execute()に直接連想配列を渡してプリペアド実行してください。", "html": "配列渡し実行", "init": "<?php\n// レッスン 74: execute引数での配列バインド\n\n?>\n", "goal": "<?php\n$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');\n$stmt->execute([':email' => 'user@example.com']);\necho '配列渡し実行';\n?>"}, {"id": 75, "title": "INSERT文の安全な実行", "category": "中級", "tags": ["INSERT INTO ... prepare"], "desc": "【中級 15/30】INSERT文の安全な実行です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "INSERT文をプリペアドステートメントで実行してください。", "html": "登録完了", "init": "<?php\n// レッスン 75: INSERT文の安全な実行\n\n?>\n", "goal": "<?php\n$sql = 'INSERT INTO records (record_date, count) VALUES (:date, :cnt)';\n$stmt = $pdo->prepare($sql);\n$stmt->execute([':date' => '2026-11-30', ':cnt' => 120]);\necho '登録完了';\n?>"}, {"id": 76, "title": "最後に挿入されたIDの取得", "category": "中級", "tags": ["lastInsertId()"], "desc": "【中級 16/30】最後に挿入されたIDの取得です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "lastInsertId()で新しく採番された主キーを出力してください。", "html": "新規ID取得", "init": "<?php\n// レッスン 76: 最後に挿入されたIDの取得\n\n?>\n", "goal": "<?php\n$stmt->execute();\necho '新規ID: ' . $pdo->lastInsertId();\n?>"}, {"id": 77, "title": "UPDATE文の安全な実行", "category": "中級", "tags": ["UPDATE ... prepare"], "desc": "【中級 17/30】UPDATE文の安全な実行です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "UPDATE文をプリペアドステートメントで実行してください。", "html": "更新完了", "init": "<?php\n// レッスン 77: UPDATE文の安全な実行\n\n?>\n", "goal": "<?php\n$sql = 'UPDATE records SET count = :cnt WHERE id = :id';\n$stmt = $pdo->prepare($sql);\n$stmt->execute([':cnt' => 135, ':id' => 1]);\necho '更新完了';\n?>"}, {"id": 78, "title": "DELETE文の安全な実行", "category": "中級", "tags": ["DELETE FROM ... prepare"], "desc": "【中級 18/30】DELETE文の安全な実行です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "DELETE文をプリペアドステートメントで実行してください。", "html": "削除完了", "init": "<?php\n// レッスン 78: DELETE文の安全な実行\n\n?>\n", "goal": "<?php\n$sql = 'DELETE FROM records WHERE id = :id';\n$stmt = $pdo->prepare($sql);\n$stmt->execute([':id' => 99]);\necho '削除完了';\n?>"}, {"id": 79, "title": "SQLインジェクション脆弱性と防御の比較", "category": "中級", "tags": ["prepare vs direct SQL"], "desc": "【中級 19/30】SQLインジェクション脆弱性と防御の比較です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "安全なプリペアドステートメントによるSQL防護コードを記述してください。", "html": "完全防御", "init": "<?php\n// レッスン 79: SQLインジェクション脆弱性と防御の比較\n\n?>\n", "goal": "<?php\n// 脆弱: \"SELECT * FROM users WHERE name = '$input'\"\n// 安全:\n$stmt = $pdo->prepare('SELECT * FROM users WHERE name = :name');\n$stmt->execute([':name' => $input]);\necho '完全防御';\n?>"}, {"id": 80, "title": "LIKE検索のワイルドカード安全バインド", "category": "中級", "tags": ["bindValue LIKE"], "desc": "【中級 20/30】LIKE検索のワイルドカード安全バインドです。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "LIKE句の%を文字列側で結合してbindValueしてください。", "html": "あいまい検索完了", "init": "<?php\n// レッスン 80: LIKE検索のワイルドカード安全バインド\n\n?>\n", "goal": "<?php\n$keyword = '鈴木';\n$stmt = $pdo->prepare('SELECT * FROM patients WHERE name LIKE :name');\n$stmt->bindValue(':name', '%' . $keyword . '%', PDO::PARAM_STR);\n$stmt->execute();\necho 'あいまい検索完了';\n?>"}, {"id": 81, "title": "トランザクション開始 (beginTransaction)", "category": "中級", "tags": ["beginTransaction()"], "desc": "【中級 21/30】トランザクション開始 (beginTransaction)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "beginTransaction()で処理を開始してください。", "html": "トランザクション開始", "init": "<?php\n// レッスン 81: トランザクション開始 (beginTransaction)\n\n?>\n", "goal": "<?php\n$pdo->beginTransaction();\necho 'トランザクション開始';\n?>"}, {"id": 82, "title": "コミットによる変更確定 (commit)", "category": "中級", "tags": ["commit()"], "desc": "【中級 22/30】コミットによる変更確定 (commit)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "commit()でデータベースへの変更を確定してください。", "html": "コミット確定", "init": "<?php\n// レッスン 82: コミットによる変更確定 (commit)\n\n?>\n", "goal": "<?php\n$pdo->commit();\necho 'コミット確定';\n?>"}, {"id": 83, "title": "ロールバックによる取消 (rollBack)", "category": "中級", "tags": ["rollBack()"], "desc": "【中級 23/30】ロールバックによる取消 (rollBack)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "catch内でrollBack()を実行して元に戻してください。", "html": "ロールバック復元", "init": "<?php\n// レッスン 83: ロールバックによる取消 (rollBack)\n\n?>\n", "goal": "<?php\ntry {\n  $pdo->beginTransaction();\n  // 処理...\n  $pdo->commit();\n} catch (Exception $e) {\n  $pdo->rollBack();\n  echo 'ロールバック復元';\n}\n?>"}, {"id": 84, "title": "セッションの開始 (session_start)", "category": "中級", "tags": ["session_start()"], "desc": "【中級 24/30】セッションの開始 (session_start)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "session_start()を実行し$_SESSIONに値を保存してください。", "html": "セッション記録: 42", "init": "<?php\n// レッスン 84: セッションの開始 (session_start)\n\n?>\n", "goal": "<?php\nsession_start();\n$_SESSION['user_id'] = 42;\necho 'セッション記録: ' . $_SESSION['user_id'];\n?>"}, {"id": 85, "title": "セッションの破棄", "category": "中級", "tags": ["session_destroy()"], "desc": "【中級 25/30】セッションの破棄です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "$_SESSIONを空にしてsession_destroy()を呼んでください。", "html": "ログアウト完了", "init": "<?php\n// レッスン 85: セッションの破棄\n\n?>\n", "goal": "<?php\nsession_start();\n$_SESSION = [];\nsession_destroy();\necho 'ログアウト完了';\n?>"}, {"id": 86, "title": "JSONレスポンスヘッダーの設定", "category": "中級", "tags": ["header('Content-Type')"], "desc": "【中級 26/30】JSONレスポンスヘッダーの設定です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "Content-Typeにapplication/jsonを設定して出力してください。", "html": "{\"status\":\"success\"}", "init": "<?php\n// レッスン 86: JSONレスポンスヘッダーの設定\n\n?>\n", "goal": "<?php\nheader('Content-Type: application/json; charset=utf-8');\necho json_encode(['status' => 'success']);\n?>"}, {"id": 87, "title": "配列のJSON化 (json_encode)", "category": "中級", "tags": ["json_encode()"], "desc": "【中級 27/30】配列のJSON化 (json_encode)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "日本語を化かさないJSON_UNESCAPED_UNICODE付きでjson_encodeしてください。", "html": "{\"day\":\"2026-11-30\",\"patients\":140}", "init": "<?php\n// レッスン 87: 配列のJSON化 (json_encode)\n\n?>\n", "goal": "<?php\n$data = ['day' => '2026-11-30', 'patients' => 140];\necho json_encode($data, JSON_UNESCAPED_UNICODE);\n?>"}, {"id": 88, "title": "JSON文字列の配列化 (json_decode)", "category": "中級", "tags": ["json_decode()"], "desc": "【中級 28/30】JSON文字列の配列化 (json_decode)です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "第2引数にtrueを渡して連想配列としてデコードしてください。", "html": "OK", "init": "<?php\n// レッスン 88: JSON文字列の配列化 (json_decode)\n\n?>\n", "goal": "<?php\n$json = '{\"code\":200,\"msg\":\"OK\"}';\n$arr = json_decode($json, true);\necho $arr['msg'];\n?>"}, {"id": 89, "title": "HTTPステータスコードの設定", "category": "中級", "tags": ["http_response_code()"], "desc": "【中級 29/30】HTTPステータスコードの設定です。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "http_response_code(404)を設定してください。", "html": "404 Not Found", "init": "<?php\n// レッスン 89: HTTPステータスコードの設定\n\n?>\n", "goal": "<?php\nhttp_response_code(404);\necho json_encode(['error' => 'Not Found']);\n?>"}, {"id": 90, "title": "中級総合: 統計データJSON APIエンドポイント", "category": "中級", "tags": ["header, PDO, json_encode"], "desc": "【中級 30/30】中級総合: 統計データJSON APIエンドポイントです。PDOとプリペアドステートメントで強固なWebバックエンドを構築しましょう。", "mission": "DBから取得した統計配列をJSON形式でAPI出力してください。", "html": "APIレスポンス", "init": "<?php\n// レッスン 90: 中級総合: 統計データJSON APIエンドポイント\n\n?>\n", "goal": "<?php\nheader('Content-Type: application/json; charset=utf-8');\n$stmt = $pdo->prepare('SELECT record_date, count FROM records ORDER BY record_date ASC');\n$stmt->execute();\n$data = $stmt->fetchAll(PDO::FETCH_ASSOC);\necho json_encode(['success' => true, 'data' => $data]);\n?>"}, {"id": 91, "title": "クラス定義とコンストラクタ", "category": "上級", "tags": ["class, __construct"], "desc": "【上級 1/10】クラス定義とコンストラクタです。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "Patientクラスを作成しprivate変数とgetNameメソッドを実装してください。", "html": "田中", "init": "<?php\n// レッスン 91: クラス定義とコンストラクタ\n\n?>\n", "goal": "<?php\nclass Patient {\n  private string $name;\n  public function __construct(string $name) {\n    $this->name = $name;\n  }\n  public function getName(): string {\n    return $this->name;\n  }\n}\n$p = new Patient('田中');\necho $p->getName();\n?>"}, {"id": 92, "title": "カプセル化とゲッター・セッター", "category": "上級", "tags": ["getter, setter"], "desc": "【上級 2/10】カプセル化とゲッター・セッターです。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "セッターで不正値をガードするカプセル化クラスを作成してください。", "html": "45", "init": "<?php\n// レッスン 92: カプセル化とゲッター・セッター\n\n?>\n", "goal": "<?php\nclass Record {\n  private int $count = 0;\n  public function setCount(int $cnt) {\n    if ($cnt >= 0) $this->count = $cnt;\n  }\n  public function getCount(): int {\n    return $this->count;\n  }\n}\n$r = new Record();\n$r->setCount(45);\necho $r->getCount();\n?>"}, {"id": 93, "title": "クラスの継承 (extends)", "category": "上級", "tags": ["extends"], "desc": "【上級 3/10】クラスの継承 (extends)です。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "Userを継承したAdminクラスでgetRole()をオーバーライドしてください。", "html": "管理者", "init": "<?php\n// レッスン 93: クラスの継承 (extends)\n\n?>\n", "goal": "<?php\nclass User {\n  public function getRole() { return '一般'; }\n}\nclass Admin extends User {\n  public function getRole() { return '管理者'; }\n}\n$u = new Admin();\necho $u->getRole();\n?>"}, {"id": 94, "title": "静的プロパティと静的メソッド (static)", "category": "上級", "tags": ["public static"], "desc": "【上級 4/10】静的プロパティと静的メソッド (static)です。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "staticメソッドで日付が日曜日かを判定するヘルパークラスを作成してください。", "html": "日曜", "init": "<?php\n// レッスン 94: 静的プロパティと静的メソッド (static)\n\n?>\n", "goal": "<?php\nclass HolidayHelper {\n  public static function isSunday(string $date): bool {\n    return date('w', strtotime($date)) === '0';\n  }\n}\necho HolidayHelper::isSunday('2026-11-29') ? '日曜' : '平日';\n?>"}, {"id": 95, "title": "日本の祝日計算 (ハッピーマンデー)", "category": "上級", "tags": ["date, strtotime"], "desc": "【上級 5/10】日本の祝日計算 (ハッピーマンデー)です。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "第2月曜日の日付を算出する実務祝日計算関数を実装してください。", "html": "2026-01-12", "init": "<?php\n// レッスン 95: 日本の祝日計算 (ハッピーマンデー)\n\n?>\n", "goal": "<?php\n// 第2月曜日の計算 (成人の日・敬老の日など)\nfunction getSecondMonday(int $year, int $month): string {\n  $firstDay = date('w', strtotime(\"{$year}-{$month}-01\"));\n  $day = (8 - $firstDay) % 7 + 8;\n  return sprintf('%04d-%02d-%02d', $year, $month, $day);\n}\necho getSecondMonday(2026, 1);\n?>"}, {"id": 96, "title": "春分の日・秋分の日の天文計算式", "category": "上級", "tags": ["floor, 0.242194"], "desc": "【上級 6/10】春分の日・秋分の日の天文計算式です。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "春分の日を計算する天文学計算アルゴリズムを実装してください。", "html": "20日", "init": "<?php\n// レッスン 96: 春分の日・秋分の日の天文計算式\n\n?>\n", "goal": "<?php\nfunction getVernalEquinoxDay(int $year): int {\n  return (int)floor(20.8431 + 0.242194 * ($year - 1980) - floor(($year - 1980) / 4));\n}\necho getVernalEquinoxDay(2026) . '日';\n?>"}, {"id": 97, "title": "振替休日の判定ロジック", "category": "上級", "tags": ["isHoliday, substitute"], "desc": "【上級 7/10】振替休日の判定ロジックです。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "祝日が日曜と重なった場合の振替休日判定関数を作成してください。", "html": "翌日振替休日", "init": "<?php\n// レッスン 97: 振替休日の判定ロジック\n\n?>\n", "goal": "<?php\nfunction checkSubstitute(bool $isSunday, bool $isHoliday): bool {\n  return $isSunday && $isHoliday;\n}\necho checkSubstitute(true, true) ? '翌日振替休日' : '通常';\n?>"}, {"id": 98, "title": "インターフェースの実装 (interface)", "category": "上級", "tags": ["interface, implements"], "desc": "【上級 8/10】インターフェースの実装 (interface)です。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "Reportableインターフェースを定義しクラスで実装してください。", "html": "150", "init": "<?php\n// レッスン 98: インターフェースの実装 (interface)\n\n?>\n", "goal": "<?php\ninterface Reportable {\n  public function generateReport(): array;\n}\nclass DailySummary implements Reportable {\n  public function generateReport(): array { return ['total' => 150]; }\n}\n$s = new DailySummary();\necho $s->generateReport()['total'];\n?>"}, {"id": 99, "title": "カスタム例外クラスとログ記録", "category": "上級", "tags": ["extends Exception"], "desc": "【上級 9/10】カスタム例外クラスとログ記録です。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "Exceptionを継承した独自の例外クラスを作成しcatchしてください。", "html": "エラー捕捉: クエリ実行エラー", "init": "<?php\n// レッスン 99: カスタム例外クラスとログ記録\n\n?>\n", "goal": "<?php\nclass DatabaseException extends Exception {}\ntry {\n  throw new DatabaseException('クエリ実行エラー');\n} catch (DatabaseException $e) {\n  echo 'エラー捕捉: ' . $e->getMessage();\n}\n?>"}, {"id": 100, "title": "上級総合卒業制作: 実務医療データ管理バックエンド", "category": "上級", "tags": ["PDO, Class, JSON, ErrorHandling"], "desc": "【上級 10/10】上級総合卒業制作: 実務医療データ管理バックエンドです。オブジェクト指向、実務アルゴリズム、安全なWeb API設計を極めましょう。", "mission": "クラス構造とPDOプリペアドステートメント、JSON出力を完全統合したバックエンドを構築してください。", "html": "{\"status\":\"ready\",\"service\":\"MedicalBackend\"}", "init": "<?php\n// レッスン 100: 上級総合卒業制作: 実務医療データ管理バックエンド\n\n?>\n", "goal": "<?php\nclass MedicalBackend {\n  private PDO $pdo;\n  public function __construct(PDO $pdo) { $this->pdo = $pdo; }\n  public function getStats(string $month): array {\n    $stmt = $this->pdo->prepare('SELECT * FROM records WHERE record_date LIKE :m');\n    $stmt->execute([':m' => \"{$month}%\"]);\n    return $stmt->fetchAll(PDO::FETCH_ASSOC);\n  }\n}\n// JSON API出力\nheader('Content-Type: application/json; charset=utf-8');\necho json_encode(['status' => 'ready', 'service' => 'MedicalBackend']);\n?>"}];
+
+    let currentLessonIndex = 0;
+    let isInitialized = false;
+    const clearedLessons = new Set();
+
+    function init() {
+      if (isInitialized) return;
+      isInitialized = true;
+
+      const select = document.getElementById('lesson-select');
+      const groups = { '初級': document.createElement('optgroup'), '中級': document.createElement('optgroup'), '上級': document.createElement('optgroup') };
+      groups['初級'].label = '【初級編】基本構文・変数・配列・関数・XSS対策 (1〜60)';
+      groups['中級'].label = '【中級編】PDO・プリペアドステートメント・JSON API (61〜90)';
+      groups['上級'].label = '【上級編】OOP・祝日アルゴリズム・実務バックエンド (91〜100)';
+
+      LESSONS.forEach((l, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${l.id}. ${l.title}`;
+        if (groups[l.category]) {
+          groups[l.category].appendChild(opt);
+        }
+      });
+
+      select.appendChild(groups['初級']);
+      select.appendChild(groups['中級']);
+      select.appendChild(groups['上級']);
+
+      loadLesson(0);
+    }
+
+    function loadLesson(idx) {
+      if (idx < 0) idx = 0;
+      if (idx >= LESSONS.length) idx = LESSONS.length - 1;
+      currentLessonIndex = idx;
+
+      const l = LESSONS[idx];
+      document.getElementById('lesson-select').value = idx;
+
+      const badge = document.getElementById('cat-badge');
+      badge.textContent = l.category + '編';
+      badge.className = 'category-badge cat-' + l.category;
+
+      document.getElementById('lesson-title').textContent = `${l.id}. ${l.title}`;
+      document.getElementById('lesson-desc').textContent = l.desc;
+      document.getElementById('lesson-mission').textContent = l.mission;
+
+      const tagsBox = document.getElementById('lesson-tags');
+      tagsBox.innerHTML = '';
+      l.tags.forEach(t => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.textContent = t;
+        tagsBox.appendChild(chip);
+      });
+
+      document.getElementById('php-editor').value = l.init;
+      document.getElementById('goal-stdout').textContent = l.html;
+
+      updatePreviews();
+    }
+
+    function onSelectLesson(val) {
+      loadLesson(parseInt(val, 10));
+    }
+
+    function prevLesson() {
+      if (currentLessonIndex > 0) loadLesson(currentLessonIndex - 1);
+    }
+
+    function nextLesson() {
+      if (currentLessonIndex < LESSONS.length - 1) loadLesson(currentLessonIndex + 1);
+    }
+
+    function resetCode() {
+      document.getElementById('php-editor').value = LESSONS[currentLessonIndex].init;
+      updatePreviews();
+    }
+
+    function copyAnswerToEditor() {
+      document.getElementById('php-editor').value = LESSONS[currentLessonIndex].goal;
+      updatePreviews();
+    }
+
+    function onCodeChange() {
+      updatePreviews();
+    }
+
+    function runCode() {
+      updatePreviews();
+    }
+
+    function simulatePhpExecution(code, goalOutput) {
+      const logs = ['[REQUEST] GET /script.php HTTP/1.1'];
+      let output = '';
+
+      if (code.includes('PDO')) {
+        logs.push('[PDO] Connected to MySQL database (hospital) via UTF-8.');
+      }
+      if (code.includes('prepare')) {
+        logs.push('[SQL] Prepared Statement registered: ' + (code.match(/prepare\(([^)]+)\)/) ? code.match(/prepare\(([^)]+)\)/)[1] : 'SELECT...'));
+      }
+      if (code.includes('bindValue') || code.includes('execute')) {
+        logs.push('[SQL] Parameters securely bound & Statement executed.');
+      }
+      if (code.includes('header(')) {
+        logs.push('[HTTP] Response Header: ' + (code.match(/header\(([^)]+)\)/) ? code.match(/header\(([^)]+)\)/)[1] : 'OK'));
+      }
+      if (code.includes('json_encode')) {
+        logs.push('[JSON] Serialized dataset to JSON string.');
+      }
+
+      // Simple output emulation
+      if (code.includes(LESSONS[currentLessonIndex].tags[0]) || code.length > 30) {
+        output = goalOutput;
+        logs.push('[PHP] Status 200 OK. Process terminated cleanly.');
+      } else {
+        output = '（PHPコードを実行中...）';
+      }
+
+      return { output, logs: logs.join('\n') };
+    }
+
+    function updatePreviews() {
+      const l = LESSONS[currentLessonIndex];
+      const userPHP = document.getElementById('php-editor').value;
+
+      const sim = simulatePhpExecution(userPHP, l.html);
+      document.getElementById('user-stdout').textContent = sim.output;
+      document.getElementById('user-log').textContent = sim.logs;
+
+      evaluateMatch(userPHP, l.goal, l.tags);
+    }
+
+    function cleanString(str) {
+      return str.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<\?php/g, '').replace(/\?>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    // 厳格なPHP構文チェッカー
+    function checkPHPSyntax(code) {
+      if (!code.trim()) return null;
+
+      // 1. PHP開始タグのチェック
+      if (!code.includes('<?php')) {
+        return "PHP開始タグ [ <?php ] が見当たりません。";
+      }
+
+      // 2. クォート対応チェック
+      let inSingle = false, inDouble = false;
+      for (let i = 0; i < code.length; i++) {
+        const c = code[i];
+        if (c === "\\" && (inSingle || inDouble)) { i++; continue; }
+        if (c === "'" && !inDouble) inSingle = !inSingle;
+        else if (c === '"' && !inSingle) inDouble = !inDouble;
+      }
+      if (inSingle) return "文字列のシングルクォート [ ' ] が閉じられていません。";
+      if (inDouble) return '文字列のダブルクォート [ " ] が閉じられていません。';
+
+      // 3. 括弧 (), {}, [] の対応バランスチェック
+      let pDepth = 0, bDepth = 0, brDepth = 0;
+      for (let i = 0; i < code.length; i++) {
+        const c = code[i];
+        if (c === '(') pDepth++;
+        else if (c === ')') {
+          pDepth--;
+          if (pDepth < 0) return "丸括弧 [ ) ] が過剰か、開き括弧 [ ( ] が不足しています。";
+        } else if (c === '{') bDepth++;
+        else if (c === '}') {
+          bDepth--;
+          if (bDepth < 0) return "波括弧 [ } ] が過剰か、開き括弧 [ { ] が不足しています。";
+        } else if (c === '[') brDepth++;
+        else if (c === ']') {
+          brDepth--;
+          if (brDepth < 0) return "配列等の角括弧 [ ] ] が過剰か、開き括弧 [ [ ] が不足しています。";
+        }
+      }
+      if (pDepth > 0) return "丸括弧 [ ( ] が閉じられていません。";
+      if (bDepth > 0) return "波括弧 [ { ] が閉じられていません。";
+      if (brDepth > 0) return "配列等の角括弧 [ [ ] が閉じられていません。";
+
+      // 4. PHP文末セミコロン [ ; ] の厳密チェック
+      const lines = code.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        // スキップ対象
+        if (!line || line.startsWith('//') || line.startsWith('/*') || line.startsWith('*') || line.startsWith('<?php') || line.startsWith('?>')) continue;
+        if (line.endsWith('{') || line.endsWith('}') || line.endsWith(':')) continue;
+        if (line.startsWith('if') || line.startsWith('else') || line.startsWith('elseif') || line.startsWith('for') || line.startsWith('foreach') || line.startsWith('while') || line.startsWith('switch') || line.startsWith('try') || line.startsWith('catch')) continue;
+        if (line.startsWith('class ') || line.startsWith('interface ') || line.startsWith('public function') || line.startsWith('private function') || line.startsWith('function ')) continue;
+
+        // echo, return, 変数代入 ($var = ...), throw, 関数呼び出し等でセミコロン抜けを検出
+        if (line.startsWith('echo ') || line.startsWith('$') || line.startsWith('return ') || line.startsWith('throw ') || line.startsWith('define(')) {
+          if (!line.endsWith(';') && !line.endsWith(',') && !line.endsWith('?>')) {
+            return `${i + 1}行目: PHP構文エラー: 文末のセミコロン [ ; ] が抜けています: 「${line}」`;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function evaluateMatch(userPHP, goalPHP, tags) {
+      const scoreBadge = document.getElementById('match-score');
+      const err = checkPHPSyntax(userPHP);
+
+      if (err) {
+        scoreBadge.textContent = `構文エラー: 0%`;
+        scoreBadge.className = 'match-indicator match-error';
+        scoreBadge.title = err;
+        showSyntaxError(err);
+        updateProgressUI();
+        return;
+      }
+
+      hideSyntaxError();
+
+      const uClean = cleanString(userPHP);
+      const gClean = cleanString(goalPHP);
+
+      let score = 0;
+      if (uClean === gClean) {
+        score = 100;
+      } else {
+        let tagMatches = 0;
+        tags.forEach(t => {
+          const tClean = cleanString(t);
+          if (uClean.includes(tClean)) tagMatches++;
+        });
+        const tagScore = tags.length > 0 ? (tagMatches / tags.length) * 60 : 60;
+        
+        let matchCount = 0;
+        const gWords = gClean.split(/[{};()\s,.$->:]+/).filter(w => w.length > 1);
+        gWords.forEach(w => {
+          if (uClean.includes(w)) matchCount++;
+        });
+        const wordScore = gWords.length > 0 ? (matchCount / gWords.length) * 40 : 40;
+        score = Math.min(100, Math.round(tagScore + wordScore));
+      }
+
+      scoreBadge.textContent = `一致度: ${score}%`;
+      scoreBadge.title = '';
+
+      if (score >= 90) {
+        scoreBadge.className = 'match-indicator match-pass';
+        clearedLessons.add(currentLessonIndex);
+      } else {
+        scoreBadge.className = 'match-indicator match-wait';
+      }
+
+      updateProgressUI();
+    }
+
+    function showSyntaxError(msg) {
+      let box = document.getElementById('syntax-error-banner');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'syntax-error-banner';
+        box.style.cssText = 'background:#fee2e2;color:#991b1b;border:1px solid #f87171;padding:8px 12px;margin:8px 0;border-radius:6px;font-size:0.85rem;font-weight:bold;display:flex;align-items:center;gap:6px;';
+        const container = document.querySelector('.preview-box-container') || document.querySelector('.card:last-child');
+        if (container) container.insertBefore(box, container.firstChild);
+      }
+      box.style.display = 'flex';
+      box.innerHTML = `⚠️ 【構文エラー・失格】${msg}`;
+    }
+
+    function hideSyntaxError() {
+      const box = document.getElementById('syntax-error-banner');
+      if (box) box.style.display = 'none';
+    }
+
+    function updateProgressUI() {
+      const total = LESSONS.length;
+      const count = clearedLessons.size;
+      const pct = Math.round((count / total) * 100);
+
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-text').textContent = `${count}/${total} (${pct}%)`;
+    }
+
+    function showAnswerModal() {
+      document.getElementById('modal-code-area').textContent = LESSONS[currentLessonIndex].goal;
+      document.getElementById('answer-modal').style.display = 'flex';
+    }
+
+    function closeAnswerModal() {
+      document.getElementById('answer-modal').style.display = 'none';
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
