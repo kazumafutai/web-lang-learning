@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web言語特訓道場｜HTML・CSS・JS・PHP 全400レッスン</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-lang="html">
+  <header class="app-header">
+    <div class="header-left">
+      <div class="app-brand">
+        <span class="brand-icon">⚡</span>
+        <h1>Web言語特訓道場</h1>
+      </div>
+      <nav class="lang-tabs" aria-label="学習言語の切り替え">
+        <button type="button" class="lang-tab active" data-lang="html" onclick="switchLanguage('html')">
+          <span class="lang-dot"></span>HTML <span class="lang-count" id="tab-count-html">0/100</span>
+        </button>
+        <button type="button" class="lang-tab" data-lang="css" onclick="switchLanguage('css')">
+          <span class="lang-dot"></span>CSS <span class="lang-count" id="tab-count-css">0/100</span>
+        </button>
+        <button type="button" class="lang-tab" data-lang="js" onclick="switchLanguage('js')">
+          <span class="lang-dot"></span>JS <span class="lang-count" id="tab-count-js">0/100</span>
+        </button>
+        <button type="button" class="lang-tab" data-lang="php" onclick="switchLanguage('php')">
+          <span class="lang-dot"></span>PHP <span class="lang-count" id="tab-count-php">0/100</span>
+        </button>
+        <button type="button" class="lang-tab" data-lang="combo" onclick="switchLanguage('combo')">
+          <span class="lang-dot"></span>複合 <span class="lang-count" id="tab-count-combo">0/500</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <select id="lesson-select" class="select-lesson" onchange="onSelectLesson(this.value)" aria-label="レッスン選択"></select>
+      <div class="progress-bar-container" title="現在の言語の進捗">
+        <span class="progress-label" id="progress-lang-label">HTML</span>
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="progress-bar-inner"></div>
+        </div>
+        <span id="progress-text">0/100 (0%)</span>
+      </div>
+      <div class="total-progress-pill" id="total-progress-text" title="全言語の合計進捗">
+        合計 0/900
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左パネル: 解説・構文・ポイント・ミッション -->
+    <aside class="left-panel">
+      <div class="desc-header">
+        <div class="desc-meta">
+          <span id="lang-badge" class="badge-lang">HTML</span>
+          <span id="level-badge" class="badge-level badge-primary">初級編</span>
+          <span id="lesson-cat-title" class="cat-subtitle">初級編 / 全100問</span>
+        </div>
+        <h2 id="lesson-title" class="desc-title">レッスンタイトル</h2>
+        <div class="desc-nav-btns">
+          <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevLesson()">◀ 前へ</button>
+          <button type="button" class="btn btn-secondary" id="btn-next" onclick="nextLesson()">次へ ▶</button>
+        </div>
+      </div>
+
+      <div class="desc-body">
+        <section class="guide-section">
+          <h4>📖 解説</h4>
+          <p id="lesson-explanation" class="guide-text"></p>
+        </section>
+
+        <section class="guide-section">
+          <h4>🧩 基本構文・書き方</h4>
+          <pre class="syntax-box"><code id="lesson-syntax"></code></pre>
+        </section>
+
+        <section class="guide-section tip-box">
+          <h4>💡 ポイント・注意点</h4>
+          <p id="lesson-tip" class="guide-text"></p>
+        </section>
+
+        <section class="guide-section mission-box">
+          <h4>🎯 ミッション</h4>
+          <p id="lesson-mission" class="guide-text"></p>
+          <div id="target-tags" class="tag-chips"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 右パネル: コードエディタ & プレビュー/実行結果 -->
+    <section class="right-panel">
+      <div class="editor-section">
+        <div class="panel-toolbar">
+          <div class="toolbar-left">
+            <span class="toolbar-title" id="editor-title">HTML エディタ</span>
+            <span id="char-count" class="char-count">(0 文字)</span>
+          </div>
+          <div class="toolbar-actions">
+            <span id="score-badge" class="score-badge score-low">一致度: 0%</span>
+            <button type="button" class="btn btn-success" id="btn-next-step" onclick="nextLesson()" style="display:none;">次のレッスンへ →</button>
+            <button type="button" class="btn btn-primary" id="btn-run" onclick="runCurrentCode()" style="display:none;">▶ 実行</button>
+            <button type="button" class="btn btn-secondary" onclick="resetCode()">リセット</button>
+            <button type="button" class="btn btn-outline" onclick="openAnswerModal()">正解を見る</button>
+          </div>
+        </div>
+
+        <div id="combo-file-tabs" class="combo-file-tabs" style="display:none;"></div>
+        <div id="ref-html-box" class="ref-html-box" style="display:none;">
+          <div class="ref-html-header">
+            <span>📄 対象HTML（タグ・クラス・ID確認用）</span>
+            <button type="button" class="btn-ref-toggle" id="btn-ref-toggle" onclick="toggleRefHtml()">折りたたむ</button>
+          </div>
+          <pre id="ref-html-pre" class="ref-html-pre"><code id="ref-html-code"></code></pre>
+        </div>
+        <div id="syntax-error-banner" class="syntax-error-banner" style="display:none;"></div>
+
+        <textarea id="code-editor" class="code-editor" spellcheck="false" oninput="onEditorInput()" onkeydown="handleEditorKeydown(event)"></textarea>
+      </div>
+
+      <div class="preview-section">
+        <!-- HTML / CSS / JS 用 2画面プレビュー -->
+        <div id="web-preview-grid" class="preview-grid">
+          <div class="preview-card">
+            <div class="preview-card-header">あなたの結果（プレビュー）</div>
+            <iframe id="user-frame" class="preview-frame" sandbox="allow-scripts"></iframe>
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-header">お手本（ゴール）</div>
+            <iframe id="goal-frame" class="preview-frame" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+
+        <!-- PHP 用 実行結果 & ログ比較 -->
+        <div id="php-preview-grid" class="preview-grid" style="display:none;">
+          <div class="preview-card php-card">
+            <div class="preview-card-header">あなたの実行結果（標準出力 &amp; サーバーログ）</div>
+            <div class="php-output-wrap">
+              <div class="php-sub-label">標準出力 (stdout)</div>
+              <pre id="php-user-stdout" class="php-console"></pre>
+              <div class="php-sub-label">サーバーログ (Simulated PHP 8.x)</div>
+              <pre id="php-user-log" class="php-log"></pre>
+            </div>
+          </div>
+          <div class="preview-card php-card">
+            <div class="preview-card-header">期待される出力（ゴール）</div>
+            <div class="php-output-wrap">
+              <div class="php-sub-label">期待値</div>
+              <pre id="php-goal-stdout" class="php-console goal"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 正解コードモーダル -->
+  <div id="answer-modal" class="modal-overlay" onclick="if(event.target===this) closeAnswerModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">正解コード（お手本）</h3>
+        <button type="button" class="btn btn-secondary" onclick="closeAnswerModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre><code id="modal-code"></code></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeAnswerModal()">閉じる</button>
+        <button type="button" class="btn btn-primary" onclick="copyAnswerToEditor(); closeAnswerModal();">この正解をエディタに代入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 各言語レッスンデータ（file:// 直開き対応） -->
+  <script src="data/html_lessons.js"></script>
+  <script src="data/css_lessons.js"></script>
+  <script src="data/js_lessons.js"></script>
+  <script src="data/php_lessons.js"></script>
+  <script src="data/combo_html_css.js"></script>
+  <script src="data/combo_html_css_js.js"></script>
+  <script src="data/combo_php.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
